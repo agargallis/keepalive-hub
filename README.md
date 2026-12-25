@@ -11,7 +11,8 @@ Projects covered: booking-barbershop, booking-other, metaxumas, spacers, noobs,
 eprepe, leader-removals, mathletes, ubd.
 
 To add a project: append an entry to the `matrix.include` list in
-`.github/workflows/keepalive.yml` (url + a table name + the public anon key).
+`.github/workflows/keepalive.yml` (url + a table name + the public anon key). If no table is readable with the
+anon key, `table: rpc/<function>` calls a database function instead.
 A project with no anon-readable table can instead give `endpoint:`, a URL of its
 own site that reads the database server-side and answers `{"ok":true}`
 (leader-removals uses `https://metakomizete.gr/api/keepalive`).
