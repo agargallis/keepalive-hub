@@ -51,6 +51,15 @@ jobs:
             url: https://puinyzgxrqqokeybtszf.supabase.co
             table: reviews
             key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1aW55emd4cnFxb2tleWJ0c3pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzMDExNTEsImV4cCI6MjA5Nzg3NzE1MX0.e3EyyazJJIekH4pM8WQWwmSYSQym2sLAByJJgIYBsdA
+          - name: mathletes
+            url: https://bqbqglmjehdozwvztrtg.supabase.co
+            table: content_overrides
+            key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxYnFnbG1qZWhkb3p3dnp0cnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwNTQ3OTgsImV4cCI6MjEwNzYzMDc5OH0.SzgSCMkcERbTidQ-G6wGaaOX0bEqmtQ30eJVNqXH1ck
+          # ubd: its tables are admin-only, so anon gets 200 with no rows; still a real query
+          - name: ubd
+            url: https://kphdwtcsteyqjwmkaiun.supabase.co
+            table: clients
+            key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwaGR3dGNzdGV5cWp3bWthaXVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAwNTk3ODIsImV4cCI6MjA3NTYzNTc4Mn0.BAiYL0JFfBL8A2dnI6EFkKZByZL-Je0FIz4yC9sOmqQ
           # No anon-readable table here: the site's own endpoint makes a real DB read
           # with its server-side key (metakomizete.gr/api/keepalive), so no key is committed.
           - name: leader-removals

@@ -8,7 +8,7 @@ GitHub's 60-day scheduled-workflow auto-disable — so it runs **forever** with 
 manual action.
 
 Projects covered: booking-barbershop, booking-other, metaxumas, spacers, noobs,
-eprepe, leader-removals.
+eprepe, leader-removals, mathletes, ubd.
 
 To add a project: append an entry to the `matrix.include` list in
 `.github/workflows/keepalive.yml` (url + a table name + the public anon key).
