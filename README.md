@@ -8,10 +8,13 @@ GitHub's 60-day scheduled-workflow auto-disable — so it runs **forever** with 
 manual action.
 
 Projects covered: booking-barbershop, booking-other, metaxumas, spacers, noobs,
-eprepe.
+eprepe, leader-removals.
 
 To add a project: append an entry to the `matrix.include` list in
 `.github/workflows/keepalive.yml` (url + a table name + the public anon key).
+A project with no anon-readable table can instead give `endpoint:`, a URL of its
+own site that reads the database server-side and answers `{"ok":true}`
+(leader-removals uses `https://metakomizete.gr/api/keepalive`).
 
 ## Also here: noobs.gr content sync
 

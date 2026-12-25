@@ -51,6 +51,10 @@ jobs:
             url: https://puinyzgxrqqokeybtszf.supabase.co
             table: reviews
             key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1aW55emd4cnFxb2tleWJ0c3pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzMDExNTEsImV4cCI6MjA5Nzg3NzE1MX0.e3EyyazJJIekH4pM8WQWwmSYSQym2sLAByJJgIYBsdA
+          # No anon-readable table here: the site's own endpoint makes a real DB read
+          # with its server-side key (metakomizete.gr/api/keepalive), so no key is committed.
+          - name: leader-removals
+            endpoint: https://metakomizete.gr/api/keepalive
     steps:
       - name: Ping ${{ matrix.name }}
         shell: bash
@@ -59,8 +63,27 @@ jobs:
           URL: ${{ matrix.url }}
           TABLE: ${{ matrix.table }}
           KEY: ${{ matrix.key }}
+          ENDPOINT: ${{ matrix.endpoint }}
         run: |
           set -uo pipefail
+
+          # Projects without an anon-readable table: ping the site's keep-alive endpoint,
+          # which reads the database server-side and answers {"ok":true}.
+          if [ -n "$ENDPOINT" ]; then
+            body=$(mktemp)
+            code=$(curl -s -o "$body" -w "%{http_code}" \
+              --max-time 30 --retry 3 --retry-delay 5 \
+              --header "Accept: application/json" \
+              "$ENDPOINT" || echo "000")
+            echo "$NAME → HTTP $code $(cat "$body")"
+            if [[ "$code" == 2* ]] && grep -q '"ok":true' "$body"; then
+              echo "✅ $NAME kept alive (real DB read via $ENDPOINT)."
+              exit 0
+            fi
+            echo "::error::$NAME: keep-alive endpoint failed (HTTP $code). If the body says db, the Supabase project is probably PAUSED: restore it in the Supabase dashboard, then re-run this workflow."
+            exit 1
+          fi
+
           endpoint="$URL/rest/v1/$TABLE?select=*&limit=1"
           # -o /dev/null + %{http_code}: we care about the status, not the body.
           # `|| echo 000` turns a hard connection failure (paused/DNS) into 000.
