@@ -55,11 +55,12 @@ jobs:
             url: https://bqbqglmjehdozwvztrtg.supabase.co
             table: content_overrides
             key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxYnFnbG1qZWhkb3p3dnp0cnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwNTQ3OTgsImV4cCI6MjEwNzYzMDc5OH0.SzgSCMkcERbTidQ-G6wGaaOX0bEqmtQ30eJVNqXH1ck
-          # ubd: its tables are admin-only, so anon gets 200 with no rows; still a real query
+          # ubd: its tables are admin-only, so anon gets 200 with no rows; still a real query.
+          # New-style publishable key (sb_publishable_…): sent as apikey only, see below.
           - name: ubd
-            url: https://kphdwtcsteyqjwmkaiun.supabase.co
+            url: https://mtlxevwuxmrgffboigly.supabase.co
             table: clients
-            key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwaGR3dGNzdGV5cWp3bWthaXVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAwNTk3ODIsImV4cCI6MjA3NTYzNTc4Mn0.BAiYL0JFfBL8A2dnI6EFkKZByZL-Je0FIz4yC9sOmqQ
+            key: sb_publishable_w7a9cl_YnDTcdx_WtlMgjg_5DPPCOKk
           # No anon-readable table here: the site's own endpoint makes a real DB read
           # with its server-side key (metakomizete.gr/api/keepalive), so no key is committed.
           - name: leader-removals
@@ -94,12 +95,16 @@ jobs:
           fi
 
           endpoint="$URL/rest/v1/$TABLE?select=*&limit=1"
+          # Legacy anon keys are JWTs and also go in Authorization; the newer
+          # sb_publishable_ keys are not JWTs and must not.
+          auth=()
+          [[ "$KEY" == eyJ* ]] && auth=(--header "Authorization: Bearer $KEY")
           # -o /dev/null + %{http_code}: we care about the status, not the body.
           # `|| echo 000` turns a hard connection failure (paused/DNS) into 000.
           code=$(curl -s -o /dev/null -w "%{http_code}" \
             --max-time 30 --retry 3 --retry-delay 5 \
             --header "apikey: $KEY" \
-            --header "Authorization: Bearer $KEY" \
+            "${auth[@]}" \
             --header "Accept: application/json" \
             "$endpoint" || echo "000")
           echo "$NAME → HTTP $code"
